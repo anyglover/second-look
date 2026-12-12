@@ -49,7 +49,7 @@ jobs:
       - name: Get the currently published list info (for the safety check)
         run: |
           mkdir -p data
-          curl -sf --max-time 30 "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data/blocklist-meta.json" \
+          curl -sfL --max-time 30 "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data/blocklist-meta.json" \
             -o data/blocklist-meta.json || echo "No published list yet"
 
       - name: Download public scam lists and build the app's list

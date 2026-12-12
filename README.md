@@ -30,7 +30,7 @@ node scripts/build.js   # → dist/index.html (everything inlined)
 2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. That's it. `.github/workflows/deploy.yml` runs on every push and **every 6 hours**:
    it runs the tests, downloads the public scam lists, builds `data/blocklist.txt`,
-   and publishes the site at `https://<your-user>.github.io/<repo>/`.
+   and publishes the site at https://secondlook-check.com (custom domain set in Settings → Pages).
 4. To refresh right away: **Actions → Update scam list and deploy → Run workflow**.
 
 The job refuses to publish if the new list is tiny (under 1,000 sites) or less than

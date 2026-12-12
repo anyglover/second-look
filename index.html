@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Look scam checker</title>
+<meta name="claude:search" content="A free, private scam checker for everyday people, in English and Spanish. Paste a suspicious text, email or link and get a plain-language verdict, the warning signs found, and what to do next. Everything runs on the device; nothing is sent anywhere. Also known as Segunda Mirada, a phishing and smishing detector.">
+<meta name="description" content="Free, private scam checker in English and Spanish. Paste a suspicious message and see what looks wrong.">
+<meta name="theme-color" content="#0d4b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1516);--ink:light-dark(#12201f,#e9f1f0);--soft:light-dark(#4b5b5a,#a9bab8);--band:light-dark(#0d4b4f,#0f3a3d);--band-ink:#f4fbfa;--btn:light-dark(#0d4b4f,#2a8a8f);--card:light-dark(#ffffff,#13201f);--line:light-dark(#d5dfde,#2a3a39);--accent:#ffd84a;--hi:light-dark(#b42318,#ff8a7a);--hi-bg:light-dark(#fff1ef,#3a1512);--ca:light-dark(#9a4a00,#ffc46b);--ca-bg:light-dark(#fff6e0,#33240c);--lo:light-dark(#1f4f8a,#9cc3ff);--lo-bg:light-dark(#eef4fc,#12223a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--band-ink);padding:18px 0 96px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.brand svg{flex:none}
+.lang{display:flex;border:2px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--band-ink);font-size:16px}
+.lang button[aria-pressed=true]{background:var(--band-ink);color:var(--band);font-weight:700}
+.hero{padding-top:36px}
+.hero h1{font-size:clamp(32px,6vw,48px);max-width:16ch}
+.hero p{margin:14px 0 0;font-size:19px;max-width:40ch;opacity:.92}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="#ffd84a" stroke-width="4"/><path d="M21.5 21.5 31 31" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M9 14.5l3.4 3.4L19 11" fill="none" stroke="#f4fbfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="appName">Second Look</span>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button id="lang-en" type="button" aria-pressed="true" lang="en">English</button>
+        <button id="lang-es" type="button" aria-pressed="false" lang="es">Español</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h1 id="heroTitle">Is this a scam?</h1>
+      <p id="heroSub">Paste it here and we'll tell you what looks wrong.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+.tool{margin-top:-72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 40px rgba(6,40,42,.14)}
+label.big{display:block;font-weight:700;margin-bottom:8px}
+textarea{width:100%;min-height:170px;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-size:18px;line-height:1.5;resize:vertical}
+textarea:focus{border-color:var(--band)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{min-height:52px;padding:0 22px;border-radius:14px;border:2px solid var(--btn);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.btn.primary{background:var(--btn);color:var(--band-ink);flex:1 1 200px;font-size:20px}
+.btn.primary:hover{filter:brightness(1.15)}
+.priv{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:16px;color:var(--soft)}
+.priv svg{flex:none;margin-top:2px}
+.nudge{margin:10px 0 0;font-size:16px;color:var(--hi);min-height:0}
+.ex{margin-top:18px}
+.ex p{margin:0 0 8px;font-size:16px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:16px}
+.chip:hover{border-color:var(--band)}
+</style>
+<main class="wrap tool">
+  <form class="card" id="form" novalidate>
+    <label class="big" for="msg" id="inputLabel">Paste the message here</label>
+    <textarea id="msg" placeholder="Text, email, or link" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <p class="nudge" id="nudge" role="status"></p>
+    <div class="actions">
+      <button class="btn primary" type="submit" id="checkBtn">Check it</button>
+      <button class="btn" type="button" id="pasteBtn">Paste</button>
+      <button class="btn" type="button" id="clearBtn">Clear</button>
+    </div>
+    <p class="priv"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="9" width="13" height="9" rx="2" fill="currentColor"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="privacy">Your message stays on this phone or computer. We never see it or keep it.</span></p>
+    <div class="ex">
+      <p id="examplesLabel">Want to see how it works? Try one:</p>
+      <div class="chips">
+        <button class="chip" type="button" data-ex="delivery" id="ex-delivery">Package text</button>
+        <button class="chip" type="button" data-ex="family" id="ex-family">Text from “your son”</button>
+        <button class="chip" type="button" data-ex="bank" id="ex-bank">Bank alert</button>
+        <button class="chip" type="button" data-ex="normal" id="ex-normal">Normal text</button>
+      </div>
+    </div>
+  </form>
+
+<style>
+#result{margin-top:22px;outline:none}
+.verdict{display:flex;gap:16px;align-items:flex-start;border-radius:20px;padding:22px}
+.verdict svg{flex:none}
+.verdict h2{font-size:clamp(26px,5vw,34px)}
+.verdict p{margin:8px 0 0;font-size:19px}
+.v-high{background:var(--hi-bg);color:var(--hi)}
+.v-caution{background:var(--ca-bg);color:var(--ca)}
+.v-low{background:var(--lo-bg);color:var(--lo)}
+.verdict p{color:var(--ink)}
+.sec{margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.sec h3{font-size:22px;margin-bottom:12px}
+.flags{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.flags li{display:flex;gap:12px;align-items:flex-start}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:7px;background:var(--ca)}
+.dot.w3{background:var(--hi)}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:10px}
+.tips{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.tips li{padding:12px 14px;border-radius:12px;background:var(--lo-bg)}
+.links{margin-top:14px;font-size:16px;color:var(--soft)}
+.listnote{margin:14px 0 0;font-size:15px;color:var(--soft)}
+.links code{display:block;padding:8px 10px;margin-top:6px;border-radius:8px;background:var(--hi-bg);color:var(--hi);font-size:15px;overflow-wrap:anywhere}
+details.sec summary{font-weight:700;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"+";flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--hi-bg);color:var(--hi);font-size:26px}
+details.sec[open] summary::after{content:"\2212"}
+details.sec[open] summary{margin-bottom:12px}
+.again{margin-top:22px;width:100%}
+</style>
+  <section id="result" tabindex="-1" aria-live="polite"></section>
+</main>
+
+<style>
+footer{margin-top:40px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--soft);font-size:16px}
+footer p{margin:0 0 8px}
+</style>
+<footer>
+  <div class="wrap">
+    <p id="disclaimer">Second Look looks for common scam signs, but it won't catch everything. If you're unsure, contact the company or person yourself.</p>
+    <p>v0.2</p>
+  </div>
+</footer>
+
+<script src="src/rules.js"></script>
+<script src="src/blocklist.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/i18n.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

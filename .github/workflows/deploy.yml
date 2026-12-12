@@ -58,7 +58,7 @@ jobs:
       - name: Assemble site (only the files the site needs)
         run: |
           mkdir -p _site
-          cp -r index.html src data fonts manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png _site/
+          cp -r index.html src data fonts ocr manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png _site/
 
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

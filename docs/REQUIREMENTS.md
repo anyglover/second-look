@@ -71,7 +71,8 @@ Each rule has a weight (1 = weak, 2 = moderate, 3 = strong). A rule counts once.
 
 ## 8. Release plan
 - v0.1 rules-based checker
-- v0.2 reported-scam-site list (public feeds, rebuilt every 6 hours, checked on the device) (this release)
+- v0.2 reported-scam-site list (public feeds, rebuilt every 6 hours, checked on the device) 
+- v0.3 screenshot upload, read on the device in English and Spanish (this release)
 - v0.2 screenshot reading on-device, more scam patterns from user feedback
 - v0.3 "I've been hacked" guide
 - v0.4 optional AI second opinion (funded, rate-limited)

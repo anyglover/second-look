@@ -54,6 +54,7 @@ half the size of the last one, so a broken source can't wipe out protection.
 | `src/blocklist.js` | Reported-scam-site list: format, matching, safety filters |
 | `scripts/update-lists.js` | Downloads public lists and builds `data/blocklist.txt` |
 | `.github/workflows/deploy.yml` | Every-6-hours list update + deploy to GitHub Pages |
+| `src/ocr.js`, `ocr/` | On-device screenshot reading (Tesseract.js, English + Spanish, ~7 MB loaded on first use) |
 | `src/engine.js` | Analysis: text rules, link checks, scoring, verdict |
 | `src/i18n.js` | All user-facing text in both languages |
 | `src/app.js` | UI wiring |
@@ -68,4 +69,4 @@ half the size of the last one, so a broken source can't wipe out protection.
 3. `node --test tests/*.test.js` must stay green: no legitimate message may score High.
 
 ## Roadmap
-v0.2 screenshot reading on-device · v0.3 "I've been hacked" guide · v0.4 optional AI second opinion
+v0.3 "I've been hacked" guide · v0.4 optional AI second opinion

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <title>Second Look scam checker</title>
-<meta name="claude:search" content="A free, private scam checker for everyday people, in English and Spanish. Paste a suspicious text, email or link and get a plain-language verdict, the warning signs found, and what to do next. Everything runs on the device; nothing is sent anywhere. Also known as Segunda Mirada, a phishing and smishing detector.">
+<meta name="claude:search" content="A free, private scam checker for everyday people, in English and Spanish. Paste a suspicious text, email or link, or upload a screenshot, and get a plain-language verdict, the warning signs found, and what to do next. Everything runs on the device; nothing is sent anywhere. Also known as Segunda Mirada, a phishing and smishing detector.">
 <meta name="description" content="Free, private scam checker in English and Spanish. Paste a suspicious message and see what looks wrong.">
 <meta name="theme-color" content="#0d4b4f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -55,7 +55,7 @@ button,textarea{font:inherit;color:inherit}
     </div>
     <div class="hero">
       <h1 id="heroTitle">Is this a scam?</h1>
-      <p id="heroSub">Paste it here and we'll tell you what looks wrong.</p>
+      <p id="heroSub">Paste it or upload a screenshot, and we'll tell you what looks wrong.</p>
     </div>
   </div>
 </header>
@@ -73,6 +73,14 @@ textarea:focus{border-color:var(--band)}
 .priv{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:16px;color:var(--soft)}
 .priv svg{flex:none;margin-top:2px}
 .nudge{margin:10px 0 0;font-size:16px;color:var(--hi);min-height:0}
+.nudge.info{color:var(--lo)}
+.shotrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px}
+.shotrow label.big{margin:0}
+.btn.shot{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-size:17px;cursor:pointer}
+.hint{margin:8px 0 0;font-size:15px;color:var(--soft)}
+@media(hover:none){.hint{display:none}}
+.card.drag{outline:3px dashed var(--btn);outline-offset:4px}
+.ocrnote{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--lo-bg);color:var(--ink);font-size:16px}
 .ex{margin-top:18px}
 .ex p{margin:0 0 8px;font-size:16px;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -81,15 +89,20 @@ textarea:focus{border-color:var(--band)}
 </style>
 <main class="wrap tool">
   <form class="card" id="form" novalidate>
-    <label class="big" for="msg" id="inputLabel">Paste the message here</label>
+    <div class="shotrow">
+      <label class="big" for="msg" id="inputLabel">Paste the message here</label>
+      <button class="btn shot" type="button" id="shotBtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="uploadLabel">Upload a screenshot</span></button>
+      <input type="file" id="shot" accept="image/*" hidden>
+    </div>
     <textarea id="msg" placeholder="Text, email, or link" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <p class="hint" id="dropHint">You can also drop or paste a screenshot here.</p>
     <p class="nudge" id="nudge" role="status"></p>
     <div class="actions">
       <button class="btn primary" type="submit" id="checkBtn">Check it</button>
       <button class="btn" type="button" id="pasteBtn">Paste</button>
       <button class="btn" type="button" id="clearBtn">Clear</button>
     </div>
-    <p class="priv"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="9" width="13" height="9" rx="2" fill="currentColor"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="privacy">Your message stays on this phone or computer. We never see it or keep it.</span></p>
+    <p class="priv"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="9" width="13" height="9" rx="2" fill="currentColor"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="privacy">Your message and screenshots stay on this phone or computer. We never see them or keep them.</span></p>
     <div class="ex">
       <p id="examplesLabel">Want to see how it works? Try one:</p>
       <div class="chips">
@@ -140,7 +153,7 @@ footer p{margin:0 0 8px}
 <footer>
   <div class="wrap">
     <p id="disclaimer">Second Look looks for common scam signs, but it won't catch everything. If you're unsure, contact the company or person yourself.</p>
-    <p>v0.2</p>
+    <p>v0.3</p>
   </div>
 </footer>
 
@@ -148,6 +161,7 @@ footer p{margin:0 0 8px}
 <script src="src/blocklist.js"></script>
 <script src="src/engine.js"></script>
 <script src="src/i18n.js"></script>
+<script src="src/ocr.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

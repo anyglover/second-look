@@ -65,7 +65,8 @@
     const t = T[lang];
     document.documentElement.lang = lang;
     document.title = lang === "es" ? "Segunda Mirada: revisa estafas" : "Second Look scam checker";
-    ["appName", "heroTitle", "heroSub", "inputLabel", "privacy", "examplesLabel", "disclaimer"].forEach((k) => { $(k).textContent = t[k]; });
+    ["appName", "heroTitle", "heroSub", "inputLabel", "privacy", "examplesLabel", "disclaimer", "dropHint"].forEach((k) => { $(k).textContent = t[k]; });
+    $("uploadLabel").textContent = t.upload;
     $("msg").placeholder = t.placeholder;
     $("checkBtn").textContent = t.check;
     $("pasteBtn").textContent = t.paste;
@@ -83,7 +84,8 @@
     if (r.level === "empty") { out.innerHTML = ""; return; }
 
     const v = t.verdict[r.level];
-    let html = `<div class="verdict v-${r.level}">${ICONS[r.level]}<div><h2>${v.title}</h2><p>${v.sub}</p></div></div>`;
+    let html = fromShot ? `<p class="ocrnote">${t.ocrDone}</p>` : "";
+    html += `<div class="verdict v-${r.level}">${ICONS[r.level]}<div><h2>${v.title}</h2><p>${v.sub}</p></div></div>`;
 
     if (r.flags.length) {
       html += `<div class="sec"><h3>${t.flagsTitle}</h3><ul class="flags">` +
@@ -128,7 +130,76 @@
     if (focus) out.focus({ preventScroll: false });
   }
 
-  function check() {
+  // ---- Screenshot reading (on the device) ----
+  let fromShot = false;
+  let reading = false;
+
+  function setStatus(msg, info) {
+    $("nudge").textContent = msg;
+    $("nudge").classList.toggle("info", !!info);
+  }
+
+  async function readShot(file) {
+    if (reading || !file) return;
+    const t = T[lang];
+    if (!window.SecondLookOCR) { setStatus(t.ocrFailed); return; }
+    reading = true;
+    $("shotBtn").disabled = true;
+    $("result").innerHTML = "";
+    lastResult = null;
+    setStatus(t.ocrLoading.replace("{p}", "0"), true);
+    try {
+      const text = await window.SecondLookOCR.read(file, (stage, p) => {
+        const tt = T[lang];
+        const pct = String(Math.round((p || 0) * 100));
+        setStatus((stage === "reading" ? tt.ocrReading : tt.ocrLoading).replace("{p}", pct), true);
+      });
+      if (!text || text.replace(/\W/g, "").length < 4) {
+        setStatus(T[lang].ocrEmpty);
+        return;
+      }
+      $("msg").value = text;
+      setStatus("");
+      fromShot = true;
+      check(true);
+    } catch (e) {
+      setStatus(e && e.code === "not-image" ? T[lang].ocrNotImage : T[lang].ocrFailed);
+    } finally {
+      reading = false;
+      $("shotBtn").disabled = false;
+      $("shot").value = "";
+    }
+  }
+
+  $("shotBtn").addEventListener("click", () => $("shot").click());
+  $("shot").addEventListener("change", (e) => readShot(e.target.files && e.target.files[0]));
+
+  // Drop a screenshot onto the box (computers).
+  const card = $("form");
+  ["dragenter", "dragover"].forEach((ev) => card.addEventListener(ev, (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+      e.preventDefault();
+      card.classList.add("drag");
+    }
+  }));
+  ["dragleave", "drop"].forEach((ev) => card.addEventListener(ev, () => card.classList.remove("drag")));
+  card.addEventListener("drop", (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) { e.preventDefault(); readShot(f); }
+  });
+
+  // Paste a screenshot into the box.
+  $("msg").addEventListener("paste", (e) => {
+    const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+    const img = items.find((it) => it.kind === "file" && /^image\//.test(it.type));
+    if (img) { e.preventDefault(); readShot(img.getAsFile()); }
+  });
+
+  // Typing in the box means the text is now the person's own.
+  $("msg").addEventListener("input", () => { fromShot = false; });
+
+  function check(keepShotNote) {
+    if (keepShotNote !== true) fromShot = false;
     const text = $("msg").value;
     if (!text.trim()) {
       $("nudge").textContent = T[lang].emptyNudge;
@@ -144,6 +215,7 @@
   $("form").addEventListener("submit", (e) => { e.preventDefault(); check(); });
 
   $("clearBtn").addEventListener("click", () => {
+    fromShot = false;
     $("msg").value = "";
     $("nudge").textContent = "";
     lastResult = null;

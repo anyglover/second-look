@@ -22,17 +22,33 @@ const SOURCES = [
     parse: (t) => t.split("\n")
   },
   {
-    name: "URLhaus by abuse.ch (malware sites)",
+    // URLhaus data via the malware-filter project (CC0/MIT), rebuilt twice a day.
+    // abuse.ch retired its own public hostfile download (HTTP 410).
+    name: "URLhaus by abuse.ch (malware sites, via malware-filter)",
     license: "CC0",
-    url: "https://urlhaus.abuse.ch/downloads/hostfile/",
-    parse: (t) => t.split("\n").filter((l) => !l.startsWith("#")).map((l) => l.split(/\s+/)[1] || "")
+    url: [
+      "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts.txt",
+      "https://curbengh.github.io/urlhaus-filter/urlhaus-filter-hosts.txt",
+      "https://malware-filter.pages.dev/urlhaus-filter-hosts.txt"
+    ],
+    parse: (t) => t.split("\n")
+      .filter((l) => l.trim() && !/^[#!]/.test(l.trim()))
+      .map((l) => { const p = l.trim().split(/\s+/); return p[p.length - 1]; })
   }
 ];
 
-async function fetchText(url) {
-  const res = await fetch(url, { headers: { "User-Agent": "second-look-list-builder" } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.text();
+async function fetchText(urls) {
+  let last;
+  for (const url of [].concat(urls)) {
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": "second-look-list-builder" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
+      return await res.text();
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
 }
 
 async function main() {

@@ -57,6 +57,8 @@ half the size of the last one, so a broken source can't wipe out protection.
 | `src/engine.js` | Analysis: text rules, link checks, scoring, verdict |
 | `src/i18n.js` | All user-facing text in both languages |
 | `src/app.js` | UI wiring |
+| `fonts/` | Self-hosted Atkinson Hyperlegible (SIL Open Font License) |
+| `SECURITY.md` | How to report problems; how users and the project are protected |
 | `sw.js`, `manifest.webmanifest`, `icon*` | Install-to-home-screen + offline |
 | `docs/REQUIREMENTS.md` | Scope, requirements, design, release plan |
 

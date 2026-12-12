@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
 <title>Second Look scam checker</title>
 <meta name="claude:search" content="A free, private scam checker for everyday people, in English and Spanish. Paste a suspicious text, email or link and get a plain-language verdict, the warning signs found, and what to do next. Everything runs on the device; nothing is sent anywhere. Also known as Segunda Mirada, a phishing and smishing detector.">
 <meta name="description" content="Free, private scam checker in English and Spanish. Paste a suspicious message and see what looks wrong.">
@@ -10,9 +12,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-700.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1516);--ink:light-dark(#12201f,#e9f1f0);--soft:light-dark(#4b5b5a,#a9bab8);--band:light-dark(#0d4b4f,#0f3a3d);--band-ink:#f4fbfa;--btn:light-dark(#0d4b4f,#2a8a8f);--card:light-dark(#ffffff,#13201f);--line:light-dark(#d5dfde,#2a3a39);--accent:#ffd84a;--hi:light-dark(#b42318,#ff8a7a);--hi-bg:light-dark(#fff1ef,#3a1512);--ca:light-dark(#9a4a00,#ffc46b);--ca-bg:light-dark(#fff6e0,#33240c);--lo:light-dark(#1f4f8a,#9cc3ff);--lo-bg:light-dark(#eef4fc,#12223a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

@@ -1,7 +1,7 @@
 /* Second Look service worker: app works offline; the scam list refreshes when online. */
-const CACHE = "second-look-v0.2";
+const CACHE = "second-look-v0.3";
 const FILES = ["./", "index.html", "src/rules.js", "src/blocklist.js", "src/engine.js", "src/i18n.js",
-  "src/app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+  "src/app.js", "manifest.webmanifest", "fonts/atkinson-400.woff2", "fonts/atkinson-700.woff2", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
 self.addEventListener("activate", (e) => e.waitUntil(

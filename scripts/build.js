@@ -6,6 +6,10 @@ let html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 html = html.replace(/<script src="(src\/[^"]+)"><\/script>/g, (_, f) =>
   "<script>\n" + fs.readFileSync(path.join(root, f), "utf8") + "\n</script>");
 // Single-file build: no service worker or manifest (they need their own files).
+// The single-file build inlines scripts and the font, so drop the strict policy there.
+html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, "");
+const font = (w) => "data:font/woff2;base64," + fs.readFileSync(path.join(root, "fonts", `atkinson-${w}.woff2`)).toString("base64");
+html = html.replace("url(fonts/atkinson-400.woff2)", `url(${font(400)})`).replace("url(fonts/atkinson-700.woff2)", `url(${font(700)})`);
 html = html.replace(/<link rel="manifest"[^>]*>\n/, "")
   .replace(/<link rel="icon"[^>]*>\n/, "")
   .replace(/<link rel="apple-touch-icon"[^>]*>\n/, "")
